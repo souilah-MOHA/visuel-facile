@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visuel Facile : présentations et affiches à partir de texte</title>
+<meta name="description" content="Écris ton texte, choisis un style : la présentation ou l'affiche se crée. Export PowerPoint, PDF et image, gratuit et sans compte.">
+<link rel="icon" href="/icone.svg">
+<style>
+@font-face{font-family:Archivo;src:url(/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{--fond:#eef4f2;--carte:#fff;--encre:#0d3336;--doux:#46666a;--trait:#bfd0cd;--fort:#0b6b6b;--surfort:#fff;--bon:#17703f;--mal:#b3261e;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--fond:#0a2a2d;--carte:#103a3e;--encre:#e9f3f1;--doux:#a9c3c1;--trait:#2f5c60;--fort:#ffcf33;--surfort:#0a2a2d;--bon:#7fdca6;--mal:#ffa79b;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--encre);font:1rem/1.55 Archivo,"Segoe UI",sans-serif}
+.cadre{max-width:72rem;margin:auto;padding:1.25rem}
+h1,h2,h3{font-stretch:112%;font-weight:700;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.8rem,4.4vw,2.7rem);letter-spacing:-.015em}h2{font-size:1.25rem;margin-bottom:.6rem}
+p{margin:.5rem 0;max-width:65ch}.doux{color:var(--doux)}
+a{color:inherit;text-decoration-color:var(--fort);text-underline-offset:.2em}
+.carte{background:var(--carte);border:1px solid var(--trait);padding:1.1rem;min-width:0}
+button,.b{font:inherit;font-weight:500;color:var(--encre);background:var(--carte);border:1px solid var(--trait);padding:.5rem .85rem;cursor:pointer;min-height:2.6rem}
+button:hover{border-color:var(--fort)}button.fort{background:var(--fort);border-color:var(--fort);color:var(--surfort)}
+:focus-visible{outline:3px solid var(--fort);outline-offset:2px}
+input,select,textarea{font:inherit;color:var(--encre);background:var(--fond);border:1px solid var(--trait);padding:.5rem;width:100%;min-width:0}
+input[type=range]{padding:0;accent-color:var(--fort);background:none;border:0}
+label{display:block;font-weight:500;margin:.6rem 0 .2rem}
+.rang{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.site{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;padding:.2rem 0 1.6rem;font-size:.95rem}.site a:first-child{margin-right:auto;font-weight:650;text-decoration:none}
+button,input,select,textarea,.carte{border-radius:4px}
+button:active{transform:translateY(1px)}
+[hidden]{display:none!important}
+.cadre{max-width:96rem}
+.haut{display:grid;grid-template-columns:21rem minmax(0,1fr) 17rem;gap:1.25rem;align-items:start;margin-top:1.1rem}
+.haut>*{min-width:0}.droite{display:grid;gap:1.25rem}
+.formats,.themes{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem}
+[aria-pressed=true]{border-color:var(--fort);box-shadow:inset 0 0 0 1px var(--fort)}
+.themes button{display:flex;align-items:center;gap:.5rem;padding:.4rem .5rem;font-size:.95rem}.themes i{width:1.7rem;height:1.7rem;border-radius:3px;display:grid;place-items:center;font:800 .9rem Archivo,sans-serif;flex:none}
+#scene{background:var(--trait);border-radius:4px;padding:1rem;display:grid;place-items:center}
+#scene>svg{display:block;height:auto;touch-action:none;box-shadow:0 2px 14px rgba(0,30,30,.25)}
+.bande{display:flex;gap:.6rem;overflow-x:auto;padding:.8rem .2rem}.bande button{flex:none;padding:3px;min-height:0;line-height:0}.bande svg{height:5.2rem;width:auto;pointer-events:none}
+textarea{resize:vertical}h2{margin:0 0 .5rem}.bloc+.bloc{margin-top:1.4rem}
+input[type=color]{padding:.15rem;height:2.6rem}
+#plein{position:fixed;inset:0;z-index:20;background:#000;display:grid;place-items:center}#plein svg{width:100vw;height:100vh}
+#msg{min-height:1.6em;font-weight:500}
+details summary{cursor:pointer;font-weight:500}code{background:var(--fond);padding:0 .3rem}
+#impression{display:none}
+@media(max-width:78rem){.haut{grid-template-columns:20rem minmax(0,1fr)}.droite{grid-column:1/-1;grid-template-columns:1fr 1fr}}
+@media(max-width:56rem){.haut,.droite{grid-template-columns:1fr}}
+@media print{body>*:not(#impression){display:none!important}#impression{display:block}#impression svg{display:block;width:100vw;height:100vh;break-after:page}body{background:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style><style id="page-css"></style>
+</head>
+<body>
+<div class="cadre">
+  <nav class="site" aria-label="Portfolio"><a href="/">Mohammed Souilah</a><a href="/#applications">Autres applications</a><a href="https://github.com/souilah-MOHA/visuel-facile">Code source</a></nav>
+  <h1>Écris, le visuel se crée</h1>
+  <p class="doux">Présentation, publication, story ou affiche. Sans compte, sans filigrane : tout reste dans ton navigateur.</p>
+  <div class="rang" style="margin-top:1rem">
+    <button id="presenter" class="fort">Présenter</button><button id="pptx">PowerPoint</button><button id="pdf">PDF</button><button id="png">Image</button>
+    <button id="annuler">Annuler</button><button id="sauver">Enregistrer</button><button id="ouvrir">Ouvrir</button><input id="fichier" type="file" accept=".json" hidden>
+  </div>
+  <p id="msg" role="status"></p>
+  <div class="haut">
+    <section class="carte">
+      <div class="bloc"><h2>1. Le format</h2><div class="formats" id="formats"></div></div>
+      <div class="bloc"><h2>2. Le texte</h2>
+        <textarea id="texte" rows="13" aria-label="Texte du visuel"></textarea>
+        <button id="creer" class="fort" style="width:100%;margin-top:.5rem">Créer les pages</button>
+        <details style="margin-top:.8rem"><summary>Comment écrire</summary><ul style="padding-left:1.1rem;margin:.5rem 0"><li><code># Titre</code> commence une page</li><li><code>- point</code> ajoute un point</li><li><code>! 45 % | explication</code> affiche un grand chiffre</li><li><code>&gt; phrase</code> met une phrase en valeur</li><li>Une ligne simple devient un texte</li></ul></details>
+      </div>
+      <div class="bloc"><h2>Ou demande à une IA</h2>
+        <label for="sujet">Ton sujet</label><textarea id="sujet" rows="2"></textarea>
+        <div class="rang" style="margin-top:.6rem"><button data-ia="https://claude.ai/new">Claude</button><button data-ia="https://chatgpt.com/">ChatGPT</button><button data-ia="https://gemini.google.com/app">Gemini</button></div>
+        <p class="doux">La demande est copiée. Colle-la dans l'IA, puis colle sa réponse dans « Le texte ».</p>
+      </div>
+    </section>
+    <div>
+      <div id="scene"></div>
+      <div class="bande" id="bande" aria-label="Pages"></div>
+      <div class="rang"><button id="p-plus">Ajouter une page</button><button id="p-double">Dupliquer la page</button><button id="p-gauche" aria-label="Avancer la page">←</button><button id="p-droite" aria-label="Reculer la page">→</button><button id="p-moins">Supprimer la page</button></div>
+    </div>
+    <div class="droite">
+      <section class="carte"><h2>3. Le style</h2><div class="themes" id="themes"></div>
+        <h2 style="margin-top:1.3rem">Ajouter</h2><div class="rang"><button id="a-texte">Texte</button><button id="a-forme">Forme</button><button id="a-image">Image</button><input id="image" type="file" accept="image/png,image/jpeg,image/webp" hidden></div></section>
+      <section class="carte" id="props"></section>
+    </div>
+  </div>
+  <p class="doux">Le texte peut bouger un peu dans PowerPoint, car la police y est remplacée par Arial. L'export PowerPoint utilise <a href="https://github.com/gitbrent/PptxGenJS">PptxGenJS</a> de Brent Ely (licence MIT).</p>
+</div>
+<div id="plein" hidden></div><div id="impression"></div>
+<script src="pptxgen.bundle.js" defer></script>
+<script>
+'use strict';
+const $ = i => document.getElementById(i);
+const mk = (t, p = {}, ...e) => { const x = Object.assign(document.createElement(t), p); x.append(...e); return x; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const FORMATS = { diapo: ['Présentation', 1280, 720], post: ['Publication', 1080, 1350], story: ['Story', 1080, 1920], affiche: ['Affiche A4', 1240, 1754] };
+const THEMES = { // les couleurs portent un rôle : changer de style recolore tout le visuel
+  labo: ['Labo', { fond: '#0a2a2d', texte: '#e9f3f1', doux: '#b3cbc9', accent: '#ffcf33' }], net: ['Net', { fond: '#ffffff', texte: '#14202b', doux: '#55636f', accent: '#1f5fd0' }],
+  terrain: ['Terrain', { fond: '#0d5a2c', texte: '#ffffff', doux: '#cfe6d6', accent: '#ffe14d' }], corail: ['Corail', { fond: '#ff6a55', texte: '#240f0b', doux: '#4a1a12', accent: '#ffffff' }],
+  nuit: ['Nuit', { fond: '#1b1640', texte: '#f3f0ff', doux: '#bdb4ea', accent: '#ff8fc7' }], encre: ['Encre', { fond: '#e8ecef', texte: '#111820', doux: '#4b5762', accent: '#c2281d' }],
+};
+const EXEMPLE = `# Pourquoi automatiser l'arrosage ?
+Un projet de système automatisé
+
+# Le problème
+- L'arrosage à heure fixe ignore la pluie
+- Le sol reçoit trop d'eau, ou pas assez
+- La pompe tourne sans besoin
+
+# La solution
+- Un capteur mesure l'humidité du sol
+- Une carte compare la mesure à deux seuils
+- La pompe démarre seulement si le sol est sec
+
+# À retenir
+> Mesurer avant d'agir : c'est le principe de la boucle fermée.`;
+
+/* ---------- texte et mise en page ---------- */
+const ctx = document.createElement('canvas').getContext('2d');
+const POLICE = 'Archivo, Arial, sans-serif';
+function couper(texte, w, taille, gras) {
+  ctx.font = `${gras ? 800 : 450} ${taille}px ${POLICE}`;
+  const lignes = [];
+  for (const para of String(texte).split('\n')) {
+    let l = '';
+    for (let mot of para.split(/ +/)) {
+      const essai = l ? l + ' ' + mot : mot;
+      if (ctx.measureText(essai).width <= w) { l = essai; continue; }
+      if (l) lignes.push(l);
+      while (ctx.measureText(mot).width > w && mot.length > 1) { let k = mot.length - 1; while (k > 1 && ctx.measureText(mot.slice(0, k)).width > w) k--; lignes.push(mot.slice(0, k)); mot = mot.slice(k); }
+      l = mot;
+    }
+    lignes.push(l);
+  }
+  return lignes;
+}
+const INTER = e => e.gras ? 1.1 : 1.32;
+const hauteur = e => couper(e.texte, e.w, e.taille, e.gras).length * e.taille * INTER(e);
+let compteur = 0;
+const id = () => 'e' + Date.now().toString(36) + (compteur++).toString(36);
+/* Crée un texte à la plus grande taille qui tient dans la place donnée */
+function texte(t, x, y, w, hMax, max, o = {}) {
+  const e = { id: id(), type: 'texte', texte: t, x, y, w, h: 0, taille: Math.round(max), gras: false, couleur: 'texte', align: 'left', ...o };
+  const mot = Math.max(1, ...t.split(/\s+/).map(m => m.length));
+  while (e.taille > 14 && (hauteur(e) > hMax || couper(t.split(/\s+/).sort((a, b) => b.length - a.length)[0], w, e.taille, e.gras).length > 1 && mot > 1)) e.taille -= Math.max(1, Math.round(e.taille * 0.04));
+  e.h = hauteur(e);
+  return e;
+}
+const forme = (x, y, w, h, couleur = 'accent', genre = 'rect') => ({ id: id(), type: 'forme', genre, x, y, w, h, couleur });
+
+function lireTexte(t) {
+  const pages = [];
+  let p = null;
+  for (const brut of t.replace(/```\w*/g, '').split('\n')) {
+    const l = brut.replace(/\*\*/g, '').trim();
+    if (!l || /^-{3,}$/.test(l)) continue;
+    const titre = /^#+\s*(.+)$/.exec(l);
+    if (titre) { p = { titre: titre[1].replace(/^(?:page|diapo(?:sitive)?|slide)\s*\d+\s*[:.-]\s*/i, ''), points: [], textes: [], chiffre: null, phrase: null }; pages.push(p); continue; }
+    if (!p) { p = { titre: '', points: [], textes: [], chiffre: null, phrase: null }; pages.push(p); }
+    let m;
+    if ((m = /^[-•*]\s+(.+)$/.exec(l)) || (m = /^\d+[.)]\s+(.+)$/.exec(l))) p.points.push(m[1]);
+    else if ((m = /^!\s*([^|]+)\|?\s*(.*)$/.exec(l))) p.chiffre = [m[1].trim(), m[2].trim()];
+    else if ((m = /^>\s*(.+)$/.exec(l))) p.phrase = p.phrase ? p.phrase + ' ' + m[1] : m[1];
+    else p.textes.push(l);
+  }
+  return pages;
+}
+function disposer(p, i, n, W, H) {
+  const u = Math.min(W, H), m = Math.round(u * 0.09), w = W - 2 * m, large = W > H, els = [];
+  const corps = p.points.length + (p.chiffre ? 1 : 0) + (p.phrase ? 1 : 0);
+  if (!corps && (i === 0 || !p.textes.length)) { // couverture ou page de titre
+    const t = texte(p.titre || p.textes.shift() || '', m, 0, large ? w * 0.86 : w, H * 0.5, u * (large ? 0.155 : 0.135), { gras: true });
+    const s = p.textes.length ? texte(p.textes.join('\n'), m, 0, w * (large ? 0.7 : 1), H * 0.2, u * 0.047, { couleur: 'doux' }) : null;
+    const total = t.h + (s ? s.h + u * 0.05 : 0), y = large ? H - m - total : (H - total) * 0.55;
+    els.push(forme(m, m, u * 0.2, u * 0.2), forme(m + u * 0.2, m, u * 0.1, u * 0.1, 'doux'));
+    t.y = y; els.push(t);
+    if (s) { s.y = y + t.h + u * 0.05; els.push(s); }
+    return els;
+  }
+  let y = m;
+  if (p.titre) { const t = texte(p.titre, m, y, w, H * 0.24, u * 0.085, { gras: true }); els.push(t); y += t.h + u * 0.075; }
+  const reste = H - m - y;
+  if (p.chiffre) {
+    const c = texte(p.chiffre[0], m, y, w, reste * 0.55, u * 0.36, { gras: true, couleur: 'accent' }); els.push(c); y += c.h + u * 0.02;
+    if (p.chiffre[1]) { const l = texte(p.chiffre[1], m, y, w * (large ? 0.75 : 1), (H - m - y) * (corps > 1 ? 0.4 : 1), u * 0.055); els.push(l); y += l.h + u * 0.05; }
+  }
+  if (p.phrase) {
+    const q = texte(p.phrase, m + u * 0.055, y, w - u * 0.055, (H - m - y) * (p.points.length ? 0.5 : 0.95), u * 0.09, { gras: true });
+    els.push(forme(m, y, u * 0.018, q.h), q); y += q.h + u * 0.05;
+  }
+  if (p.textes.length) { const t = texte(p.textes.join('\n'), m, y, w, (H - m - y) * (p.points.length ? 0.4 : 1), u * 0.052, { couleur: p.points.length ? 'doux' : 'texte' }); els.push(t); y += t.h + u * 0.045; }
+  if (p.points.length) {
+    const place = H - m - y, esp = 0.6;
+    let taille = Math.round(u * 0.062), items;
+    do { items = p.points.map(q => ({ ...texte(q, m + taille * 1.1, 0, w - taille * 1.1, 1e9, taille) })); taille -= 1; } while (taille > 14 && items.reduce((s, e) => s + e.h, 0) + (items.length - 1) * taille * esp > place);
+    const tt = Math.min(...items.map(e => e.taille)), somme = items.reduce((s, e) => s + e.h, 0);
+    const saut = Math.min(tt * 1.5, items.length > 1 ? (place - somme) / (items.length - 1) : 0);
+    for (const e of items) { e.y = y; els.push(forme(m, y + e.taille * 0.42, e.taille * 0.42, e.taille * 0.42), e); y += e.h + saut; }
+  }
+  return els;
+}
+
+/* ---------- document ---------- */
+const CLE = 'visuel-facile:v1';
+let doc, page = 0, sel = null, passe = [], touche = false;
+const dim = () => FORMATS[doc.format].slice(1);
+const couleur = c => THEMES[doc.theme][1][c] || c;
+function creer(t) {
+  const [W, H] = dim(), l = lireTexte(t);
+  if (!l.length) return false;
+  doc.texte = t; doc.pages = l.slice(0, 60).map((p, i) => ({ id: id(), els: disposer(p, i, l.length, W, H) })); page = 0; sel = null; touche = false;
+  return true;
+}
+function garder() { try { localStorage.setItem(CLE, JSON.stringify(doc)); } catch (e) { dire('Trop d’images pour la sauvegarde automatique : utilise « Enregistrer ».'); } }
+const dire = t => { $('msg').textContent = t; };
+function memo() { passe.push(JSON.stringify(doc)); if (passe.length > 40) passe.shift(); }
+function change(f) { memo(); f(); touche = true; tout(); garder(); }
+
+function dessin(p, extra = '') {
+  const [W, H] = dim(); let s = `<rect width="${W}" height="${H}" fill="${couleur('fond')}"/>`;
+  for (const e of p.els) {
+    let d;
+    if (e.type === 'texte') {
+      const x = e.align === 'center' ? e.x + e.w / 2 : e.align === 'right' ? e.x + e.w : e.x;
+      d = `<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="#000" fill-opacity="0"/><text font-family="${POLICE}" font-size="${e.taille}" font-weight="${e.gras ? 800 : 450}" fill="${couleur(e.couleur)}" text-anchor="${{ center: 'middle', right: 'end' }[e.align] || 'start'}">` +
+        couper(e.texte, e.w, e.taille, e.gras).map((l, i) => `<tspan x="${x}" y="${(e.y + e.taille * (INTER(e) * i + 0.5 * INTER(e) + 0.35)).toFixed(1)}">${esc(l) || ' '}</tspan>`).join('') + '</text>';
+    } else if (e.type === 'image') d = `<svg x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}"><image href="${esc(e.src)}" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"/></svg>`;
+    else d = e.genre === 'rond' ? `<ellipse cx="${e.x + e.w / 2}" cy="${e.y + e.h / 2}" rx="${e.w / 2}" ry="${e.h / 2}" fill="${couleur(e.couleur)}"/>` : `<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="${couleur(e.couleur)}"/>`;
+    s += `<g data-id="${e.id}">${d}</g>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${s}${extra}</svg>`;
+}
+let guides = [];
+function scene() {
+  const [W, H] = dim(), e = choisi(), t = Math.max(W, H) / 90;
+  let x = guides.map(([v, axe]) => axe === 'x' ? `<line x1="${v}" x2="${v}" y1="0" y2="${H}" stroke="#ff2d9b" stroke-width="2"/>` : `<line y1="${v}" y2="${v}" x1="0" x2="${W}" stroke="#ff2d9b" stroke-width="2"/>`).join('');
+  if (e) x += `<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="none" stroke="#ff2d9b" stroke-width="${t / 5}" pointer-events="none"/><rect data-coin="1" x="${e.x + e.w - t}" y="${e.y + e.h - t}" width="${2 * t}" height="${2 * t}" fill="#fff" stroke="#ff2d9b" stroke-width="${t / 5}" style="cursor:nwse-resize"/>`;
+  $('scene').innerHTML = dessin(doc.pages[page], x);
+  $('scene').firstChild.style.width = `min(100%, ${(68 * W / H).toFixed(1)}vh)`;
+}
+const choisi = () => doc.pages[page].els.find(e => e.id === sel);
+function bande() {
+  $('bande').replaceChildren(...doc.pages.map((p, i) => mk('button', { innerHTML: dessin(p), ariaLabel: 'Page ' + (i + 1), ariaPressed: String(i === page), onclick: () => { page = i; sel = null; tout(); } })));
+}
+function tout() { page = Math.min(page, doc.pages.length - 1); scene(); bande(); props(); for (const b of $('formats').children) b.ariaPressed = String(b.dataset.k === doc.format); for (const b of $('themes').children) b.ariaPressed = String(b.dataset.k === doc.theme); }
+
+/* ---------- panneau de l'élément choisi ---------- */
+function props() {
+  const z = $('props'), e = choisi();
+  z.replaceChildren(mk('h2', { textContent: e ? { texte: 'Texte', forme: 'Forme', image: 'Image' }[e.type] : 'Modifier' }));
+  if (!e) { z.append(mk('p', { className: 'doux', textContent: 'Clique sur un élément du visuel pour le changer. Glisse-le pour le déplacer.' })); return; }
+  const lie = (el, f) => { let pris = false; el.addEventListener('focus', () => { pris = false; }); el.addEventListener('input', () => { if (!pris) { memo(); pris = true; } f(el.value); touche = true; if (e.type === 'texte') e.h = hauteur(e); scene(); bande(); garder(); }); return el; };
+  const label = (t, el) => { el.id = 'x-' + t.length + t.charCodeAt(0); z.append(mk('label', { htmlFor: el.id, textContent: t }), el); return el; };
+  if (e.type === 'texte') {
+    label('Contenu', lie(mk('textarea', { rows: 4, value: e.texte }), v => { e.texte = v; }));
+    label('Taille', lie(mk('input', { type: 'range', min: 14, max: Math.round(Math.min(...dim()) * 0.45), value: e.taille }), v => { e.taille = +v; }));
+    z.append(mk('div', { className: 'rang', style: 'margin-top:.6rem' }, mk('button', { textContent: 'Gras', ariaPressed: String(e.gras), onclick: () => change(() => { e.gras = !e.gras; e.h = hauteur(e); }) }), ...[['left', 'Gauche'], ['center', 'Centre'], ['right', 'Droite']].map(([a, t]) => mk('button', { textContent: t, ariaPressed: String(e.align === a), onclick: () => change(() => { e.align = a; }) }))));
+  }
+  if (e.type !== 'image') {
+    const r = mk('div', { className: 'rang' });
+    for (const [c, t] of [['texte', 'Texte'], ['doux', 'Discret'], ['accent', 'Accent'], ['fond', 'Fond']]) r.append(mk('button', { ariaLabel: 'Couleur ' + t, title: t, ariaPressed: String(e.couleur === c), style: `background:${couleur(c)};width:2.6rem`, onclick: () => change(() => { e.couleur = c; }) }));
+    z.append(mk('label', { textContent: 'Couleur' }), r); r.style.marginBottom = '.4rem';
+    label('Autre couleur', lie(mk('input', { type: 'color', value: couleur(e.couleur) }), v => { e.couleur = v; }));
+  }
+  if (e.type === 'forme') z.append(mk('button', { style: 'margin-top:.7rem', textContent: e.genre === 'rond' ? 'Changer en rectangle' : 'Changer en rond', onclick: () => change(() => { e.genre = e.genre === 'rond' ? 'rect' : 'rond'; }) }));
+  const els = doc.pages[page].els;
+  z.append(mk('div', { className: 'rang', style: 'margin-top:1rem' }, mk('button', { textContent: 'Devant', onclick: () => change(() => { els.push(...els.splice(els.indexOf(e), 1)); }) }), mk('button', { textContent: 'Derrière', onclick: () => change(() => { els.unshift(...els.splice(els.indexOf(e), 1)); }) }), mk('button', { textContent: 'Dupliquer', onclick: () => change(() => { const c = { ...e, id: id(), x: e.x + 30, y: e.y + 30 }; els.push(c); sel = c.id; }) }), mk('button', { textContent: 'Supprimer', onclick: enlever })));
+}
+function enlever() { if (choisi()) change(() => { doc.pages[page].els = doc.pages[page].els.filter(e => e.id !== sel); sel = null; }); }
+
+/* ---------- souris et doigt ---------- */
+let geste = null;
+const point = ev => { const s = $('scene').querySelector('svg'), r = s.getBoundingClientRect(), [W, H] = dim(); return [(ev.clientX - r.left) / r.width * W, (ev.clientY - r.top) / r.height * H]; };
+$('scene').addEventListener('pointerdown', ev => {
+  const [x, y] = point(ev), coin = ev.target.closest('[data-coin]'), g = ev.target.closest('[data-id]');
+  if (!coin) { sel = g ? g.dataset.id : null; }
+  const e = choisi();
+  if (e) { geste = { x, y, o: { ...e }, coin: !!coin, avant: JSON.stringify(doc), bouge: false }; $('scene').setPointerCapture(ev.pointerId); }
+  scene(); props();
+});
+$('scene').addEventListener('pointermove', ev => {
+  if (!geste) return;
+  const [x, y] = point(ev), e = choisi(), o = geste.o, [W, H] = dim(), dx = x - geste.x, dy = y - geste.y;
+  if (!geste.bouge && Math.hypot(dx, dy) < W / 250) return;
+  geste.bouge = true; guides = [];
+  if (geste.coin) {
+    e.w = Math.max(30, o.w + dx);
+    if (e.type === 'texte') { e.h = hauteur(e); } else if (e.type === 'image') e.h = e.w * o.h / o.w; else e.h = Math.max(8, o.h + dy);
+  } else {
+    e.x = Math.round(o.x + dx); e.y = Math.round(o.y + dy);
+    const pres = W / 110, marge = Math.round(Math.min(W, H) * 0.09); // aimant : centre et marges
+    for (const [v, c] of [[W / 2, e.x + e.w / 2], [marge, e.x], [W - marge, e.x + e.w]]) if (Math.abs(v - c) < pres) { e.x += v - c; guides.push([v, 'x']); break; }
+    for (const [v, c] of [[H / 2, e.y + e.h / 2], [marge, e.y], [H - marge, e.y + e.h]]) if (Math.abs(v - c) < pres) { e.y += v - c; guides.push([v, 'y']); break; }
+  }
+  scene();
+});
+function lacher() { if (geste && geste.bouge) { passe.push(geste.avant); touche = true; garder(); } geste = null; if (guides.length) guides = []; scene(); bande(); }
+$('scene').addEventListener('pointerup', lacher); $('scene').addEventListener('pointercancel', lacher);
+$('scene').addEventListener('dblclick', () => { const t = $('props').querySelector('textarea'); if (t) { t.focus(); t.select(); } });
+document.addEventListener('keydown', ev => {
+  if (!$('plein').hidden) return;
+  if (/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); annuler(); return; }
+  const e = choisi(); if (!e) return;
+  if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); enlever(); }
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key];
+  if (d && ev.target.tagName !== 'BUTTON') { ev.preventDefault(); const k = ev.shiftKey ? 20 : 4; change(() => { e.x += d[0] * k; e.y += d[1] * k; }); }
+});
+function annuler() { if (!passe.length) return dire('Rien à annuler.'); doc = JSON.parse(passe.pop()); sel = null; tout(); garder(); }
+
+/* ---------- commandes ---------- */
+for (const [k, [n, w, h]] of Object.entries(FORMATS)) $('formats').append(mk('button', { textContent: n, onclick: () => { if (k === doc.format || touche && !confirm('Changer de format recrée les pages depuis le texte. Tes modifications à la main seront perdues. Continuer ?')) return; memo(); doc.format = k; creer($('texte').value.trim() ? $('texte').value : doc.texte); tout(); garder(); } })), $('formats').lastChild.dataset.k = k;
+for (const [k, [n, c]] of Object.entries(THEMES)) { const b = mk('button', { onclick: () => change(() => { doc.theme = k; }) }, mk('i', { textContent: 'A', style: `background:${c.fond};color:${c.accent};border:1px solid ${c.doux}` }), n); b.dataset.k = k; $('themes').append(b); }
+$('creer').onclick = () => { const t = $('texte').value; if (touche && !confirm('Recréer toutes les pages ? Tes modifications à la main seront perdues.')) return; if (t.includes('<sujet>')) return dire('C’est la demande. Colle plutôt la réponse de l’IA.'); memo(); if (!creer(t)) { passe.pop(); return dire('Écris au moins une ligne.'); } tout(); garder(); dire(`${doc.pages.length} page${doc.pages.length > 1 ? 's créées' : ' créée'}.`); };
+$('annuler').onclick = annuler;
+const milieu = (w, h) => { const [W, H] = dim(); return { x: (W - w) / 2, y: (H - h) / 2, w, h }; };
+const poser = e => change(() => { doc.pages[page].els.push(e); sel = e.id; });
+$('a-texte').onclick = () => { const [W, H] = dim(), e = texte('Ton texte', 0, 0, W * 0.5, H, Math.min(W, H) * 0.07); Object.assign(e, milieu(e.w, e.h)); poser(e); };
+$('a-forme').onclick = () => { const u = Math.min(...dim()) * 0.25, z = milieu(u, u); poser(forme(z.x, z.y, z.w, z.h)); };
+$('a-image').onclick = () => $('image').click();
+$('image').onchange = async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  try { // réduite à 1600 px pour garder un fichier léger
+    const b = await createImageBitmap(f), k = Math.min(1, 1600 / Math.max(b.width, b.height)), c = mk('canvas', { width: Math.round(b.width * k), height: Math.round(b.height * k) });
+    c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
+    const [W, H] = dim(), z = Math.min(W * 0.5 / c.width, H * 0.5 / c.height);
+    poser({ id: id(), type: 'image', src: c.toDataURL(f.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.88), ...milieu(c.width * z, c.height * z) });
+  } catch (e) { dire('Cette image ne peut pas être ouverte. Essaie un fichier PNG ou JPG.'); }
+};
+$('p-plus').onclick = () => change(() => { const [W, H] = dim(); doc.pages.splice(page + 1, 0, { id: id(), els: disposer({ titre: 'Nouveau titre', points: ['Premier point'], textes: [], chiffre: null, phrase: null }, 1, 2, W, H) }); page++; sel = null; });
+$('p-double').onclick = () => change(() => { const c = structuredClone(doc.pages[page]); c.id = id(); c.els.forEach(e => { e.id = id(); }); doc.pages.splice(page + 1, 0, c); page++; sel = null; });
+$('p-moins').onclick = () => { if (doc.pages.length < 2) return dire('Il faut au moins une page.'); change(() => { doc.pages.splice(page, 1); sel = null; }); };
+const glisser = d => { const n = page + d; if (n < 0 || n >= doc.pages.length) return; change(() => { doc.pages.splice(n, 0, ...doc.pages.splice(page, 1)); page = n; }); };
+$('p-gauche').onclick = () => glisser(-1); $('p-droite').onclick = () => glisser(1);
+
+for (const b of document.querySelectorAll('[data-ia]')) b.onclick = () => {
+  const s = $('sujet').value.trim(); if (s.length < 5) { dire('Écris d’abord ton sujet.'); $('sujet').focus(); return; }
+  const diapo = doc.format === 'diapo';
+  const d = `Prépare le texte ${diapo ? 'd’une présentation de 6 à 8 pages' : 'd’un visuel d’une seule page (' + FORMATS[doc.format][0].toLowerCase() + ')'} en français sur ce sujet :\n<sujet>${s}</sujet>\n\nRéponds seulement avec ce format, sans commentaire :\n# Titre de la page\n- point court (10 mots au maximum)\n! 45 % | explication d’un grand chiffre\n> phrase importante\n\nRègles :\n- ${diapo ? 'La première page a seulement un titre et une ligne de sous-titre.' : 'Un titre court, puis 3 points au maximum.'}\n- Une idée par page, 4 points au maximum, mots simples.\n- N’invente aucun chiffre : utilise seulement ceux que je donne.`;
+  navigator.clipboard.writeText(d).then(() => dire('Demande copiée. Colle-la dans l’IA, puis colle sa réponse dans « Le texte ».'), () => { $('texte').value = d; $('texte').select(); dire('Copie ce texte dans l’IA, puis remplace-le par sa réponse.'); });
+  window.open(b.dataset.ia, '_blank', 'noopener');
+};
+
+/* ---------- exports ---------- */
+const nom = () => ((doc.pages[0].els.find(e => e.type === 'texte') || {}).texte || 'visuel').normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 50) || 'visuel';
+function telecharger(b, n) { const a = mk('a', { href: URL.createObjectURL(b), download: n }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+let police64 = null;
+async function enImage(p) { // la police est mise dans le SVG, sinon l'image utiliserait une autre police
+  if (police64 === null) { try { const b = await (await fetch('/archivo.woff2')).blob(); police64 = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }); } catch (e) { police64 = ''; } }
+  const css = police64 ? `<style>@font-face{font-family:Archivo;src:url(${police64});font-weight:100 900}</style>` : '';
+  const i = new Image(), [W, H] = dim();
+  await new Promise((ok, ko) => { i.onload = ok; i.onerror = ko; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(dessin(p, css)); });
+  await i.decode(); const k = doc.format === 'diapo' ? 1.5 : 1, c = mk('canvas', { width: W * k, height: H * k });
+  c.getContext('2d').drawImage(i, 0, 0, W * k, H * k);
+  return new Promise(r => c.toBlob(r, 'image/png'));
+}
+$('png').onclick = async () => { try { telecharger(await enImage(doc.pages[page]), `${nom()}-${page + 1}.png`); dire('Image de cette page téléchargée.'); } catch (e) { dire('L’image n’a pas pu être créée. Essaie le PDF.'); } };
+$('pdf').onclick = () => { const [W, H] = dim(); $('page-css').textContent = `@page{size:${doc.format === 'affiche' ? 'A4' : W + 'px ' + H + 'px'};margin:0}`; $('impression').innerHTML = doc.pages.map(p => dessin(p)).join(''); dire('Choisis « Enregistrer au format PDF » dans la fenêtre d’impression.'); setTimeout(print, 100); };
+function enPptx() {
+  const [W, H] = dim(), P = new PptxGenJS(), k = 1 / 96, h = c => couleur(c).slice(1);
+  P.defineLayout({ name: 'V', width: W * k, height: H * k }); P.layout = 'V';
+  for (const p of doc.pages) {
+    const s = P.addSlide(); s.background = { color: h('fond') };
+    for (const e of p.els) {
+      const z = { x: e.x * k, y: e.y * k, w: e.w * k, h: e.h * k };
+      if (e.type === 'texte') s.addText(e.texte, { ...z, w: z.w * 1.04, fontFace: 'Arial', fontSize: Math.round(e.taille * 0.75 * 0.96 * 10) / 10, bold: e.gras, color: h(e.couleur), align: e.align, valign: 'top', margin: 0, lineSpacingMultiple: e.gras ? 0.92 : 1.08 });
+      else if (e.type === 'image') s.addImage({ ...z, data: e.src });
+      else s.addShape(e.genre === 'rond' ? P.ShapeType.ellipse : P.ShapeType.rect, { ...z, fill: { color: h(e.couleur) } });
+    }
+  }
+  return P;
+}
+$('pptx').onclick = async () => { try { await enPptx().writeFile({ fileName: nom() + '.pptx' }); dire('Fichier PowerPoint téléchargé. Tu peux le modifier dans PowerPoint.'); } catch (e) { dire('Le fichier PowerPoint n’a pas pu être créé. Recharge la page et réessaie.'); } };
+$('sauver').onclick = () => { telecharger(new Blob([JSON.stringify(doc)], { type: 'application/json' }), nom() + '.json'); dire('Projet enregistré. Tu pourras le rouvrir ici.'); };
+const bon = d => { const num = v => typeof v === 'number' && isFinite(v), co = c => ['fond', 'texte', 'doux', 'accent'].includes(c) || /^#[0-9a-f]{6}$/i.test(c); return d && Object.hasOwn(FORMATS, d.format) && Object.hasOwn(THEMES, d.theme) && Array.isArray(d.pages) && d.pages.length > 0 && d.pages.length <= 200 && d.pages.every(p => Array.isArray(p.els) && p.els.every(e => /^[\w-]{1,40}$/.test(e.id) && [e.x, e.y, e.w, e.h].every(num) && (e.type === 'texte' ? typeof e.texte === 'string' && num(e.taille) && co(e.couleur) && ['left', 'center', 'right'].includes(e.align) : e.type === 'forme' ? co(e.couleur) : e.type === 'image' && /^data:image\/(png|jpeg);base64,[\w+/=]+$/.test(e.src)))); };
+$('ouvrir').onclick = () => $('fichier').click();
+$('fichier').onchange = async ev => { const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; try { const d = JSON.parse(await f.text()); if (!bon(d)) throw 0; memo(); doc = d; page = 0; sel = null; touche = true; $('texte').value = typeof d.texte === 'string' ? d.texte : ''; tout(); garder(); dire('Projet ouvert.'); } catch (e) { dire('Ce fichier n’est pas un projet Visuel Facile.'); } };
+
+/* ---------- présenter ---------- */
+const montrer = () => { $('plein').innerHTML = dessin(doc.pages[page]); };
+$('presenter').onclick = () => { $('plein').hidden = false; montrer(); document.documentElement.requestFullscreen?.().catch(() => {}); };
+function quitter() { if ($('plein').hidden) return; $('plein').hidden = true; if (document.fullscreenElement) document.exitFullscreen(); tout(); }
+const aller = d => { page = Math.max(0, Math.min(doc.pages.length - 1, page + d)); sel = null; montrer(); };
+$('plein').onclick = ev => aller(ev.clientX < innerWidth / 3 ? -1 : 1);
+document.addEventListener('keydown', ev => { if ($('plein').hidden) return; if (ev.key === 'Escape') quitter(); else if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(ev.key)) { ev.preventDefault(); aller(1); } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(ev.key)) { ev.preventDefault(); aller(-1); } });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) quitter(); });
+
+(async () => { // la police doit être prête avant de mesurer le texte
+  try { await Promise.all([document.fonts.load('800 40px Archivo'), document.fonts.load('450 40px Archivo')]); } catch (e) { /* police de secours */ }
+  let d = null; try { d = JSON.parse(localStorage.getItem(CLE)); } catch (e) { /* rien d'enregistré */ }
+  if (bon(d)) { doc = d; touche = true; $('texte').value = d.texte || ''; } else { doc = { format: 'diapo', theme: 'labo', pages: [], texte: EXEMPLE }; $('texte').value = EXEMPLE; creer(EXEMPLE); }
+  tout();
+})();
+</script>
+</body>
+</html>
